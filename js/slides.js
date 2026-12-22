@@ -351,8 +351,8 @@
 
     const parts = ['pcb', 'frame', 'fan'].map((k) => [$(`[data-part="${k}"]`, slide), EXPLODE[k]]), leads = [...slide.querySelectorAll('.lead')], screws = [...slide.querySelectorAll('.screw')].map((el) => [el, el.dataset.a.split(',')]);
     const shade = $('.shade', slide), hidden = $('.fade', slide);
-    // Seconds: hold, one joint move, then seven labels.
-    const MOVE = 1.5, STILL = 2.5, STEP = .35, FADE = .4, END = STILL + 6 * STEP + FADE;
+    // Seconds: one joint move from the start, then seven labels.
+    const MOVE = 0, STILL = .8, STEP = .25, FADE = .3, END = STILL + 6 * STEP + FADE;
     const clamp = (x) => Math.min(1, Math.max(0, x)), ease = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
     function render(t) {
       const e = ease(clamp((t - MOVE) / (STILL - MOVE)));

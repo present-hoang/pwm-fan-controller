@@ -29,7 +29,7 @@ The controls at the bottom fade out. Move the pointer to bring them back.
 | 7 Power stage | Switch Q1 on and off to compare the current paths. |
 | 9 Waveforms | Choose the 25, 50, 75 or 100% dial position. |
 | 11 PCB | Highlight one region of the board. |
-| 12 Enclosure | Plays by itself in 5 seconds: assembled, exploded, then seven labels. Replay runs it again. |
+| 12 Enclosure | Plays by itself in 2.6 seconds: the parts separate at once, then seven labels appear. Replay runs it again. |
 
 ## Suggested timing (about 13 minutes)
 
