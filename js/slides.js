@@ -285,31 +285,102 @@
     }, { clear: true });
   }
 
-  /* 12: exploded concept drawing. u runs along 100 mm, v along 45 mm, z is up (px). */
+  /* 12: one-shot exploded view. u runs along 100 mm, v along 45 mm, z is up (px).
+     Every part is drawn once in its assembled place. One eased value moves all of them. */
   {
-    const s = 4.2, cx = .866 * s, cy = .44 * s, ox = 205, oy = 500;
+    const slide = $('#s12'), tags = [...slide.querySelectorAll('.tag')], noteEl = $('.note', slide), replay = $('.replay', slide);
+    const cx = 2.944, cy = 1.496, ox = 747, oy = 690, INK = '#1b1d20';
     const P = (u, v, z) => [+(ox + (u - v) * cx).toFixed(1), +(oy + (u + v) * cy - z).toFixed(1)];
-    const pg = (pts, c) => `<path class="${c}" d="M${pts.map((p) => P(...p).join(',')).join('L')}Z"/>`;
-    const slab = (u0, v0, u1, v1, z, h, inner = '') => pg([[u0, v1, z], [u1, v1, z], [u1, v1, z - h], [u0, v1, z - h]], 'face sd') + pg([[u1, v0, z], [u1, v1, z], [u1, v1, z - h], [u1, v0, z - h]], 'face sd') + pg([[u0, v0, z], [u1, v0, z], [u1, v1, z], [u0, v1, z]], 'face') + inner;
-    const disc = (u, v, z, R, c) => pg(Array.from({ length: 48 }, (_, i) => [u + R * Math.cos(i * Math.PI / 24), v + R * Math.sin(i * Math.PI / 24), z]), c);
-    const holes = [[4.6, 4.6], [95.4, 4.6], [4.6, 40.4], [95.4, 40.4]];
-    const zF = 300, zB = 165, zT = 40;
-    const img = [cx * 100 / 902, cy * 100 / 902, -cx * 45 / 404, cy * 45 / 404, ...P(0, 0, zB)].map((v) => v.toFixed(5)).join(' ');
-    const bar = (a, b, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w; return pg([[a[0] + nx, a[1] + ny, zF], [b[0] + nx, b[1] + ny, zF], [b[0] - nx, b[1] - ny, zF], [a[0] - nx, a[1] - ny, zF]], 'face'); };
-    const note = (from, to, a, b, anchor = 'start') => { const [x, y] = P(...from), dx = anchor === 'end' ? -10 : 10; return `<path class="axis" d="M${x},${y}L${to[0]},${to[1]}"/><circle class="node" cx="${x}" cy="${y}" r="4"/>` + T(to[0] + dx, to[1] + 2, a, 'ref', anchor) + (b ? T(to[0] + dx, to[1] + 29, b, 'val', anchor) : ''); };
-    const jack = (z) => pg([[104, 16, z - 8], [104, 29, z - 8], [104, 29, z - 36], [104, 16, z - 36]], 'sym solid');
-    const pot = Array.from({ length: 32 }, (_, i) => [50 + 4 * Math.cos(i * Math.PI / 16), 49, zT - 24 + 16 * Math.sin(i * Math.PI / 16)]);
-    $('#s12 .iso').innerHTML =
-      slab(-4, -4, 104, 49, zT, 48) + pg([[-1, -1, zT], [101, -1, zT], [101, 46, zT], [-1, 46, zT]], 'face sd') + holes.map(([u, v]) => disc(u, v, zT, 3.4, 'face') + disc(u, v, zT, 1.6, 'sym solid')).join('') + jack(zT) + pg(pot, 'sym solid') +
-      holes.map(([u, v]) => `<path class="ghost" d="M${P(u, v, zT).join(',')}L${P(u, v, zB).join(',')}"/>`).join('') +
-      slab(0, 0, 100, 45, zB, 7) + `<image href="assets/img/pcb-render.png" width="902" height="404" preserveAspectRatio="none" transform="matrix(${img})"/>` +
-      holes.map(([u, v]) => `<path class="ghost" d="M${P(u, v, zB).join(',')}L${P(u, v, zF).join(',')}"/>`).join('') +
-      pg([[4, -102, zF], [96, -102, zF], [96, -10, zF], [4, -10, zF]], 'ghost') + disc(50, -56, zF, 42, 'ghost') + disc(50, -56, zF, 15, 'ghost') +
-      [10, 80].map((u) => pg([[u, -16, zF], [u + 10, -16, zF], [u + 10, -4, zF], [u, -4, zF]], 'face') + disc(u + 5, -11, zF, 1.8, 'sym solid')).join('') +
-      `<path class="face" fill-rule="evenodd" d="M${[[-4, -4], [104, -4], [104, 49], [-4, 49]].map((p) => P(...p, zF).join(',')).join('L')}ZM${[[2, 2], [98, 2], [98, 43], [2, 43]].map((p) => P(...p, zF).join(',')).join('L')}Z"/>` +
-      bar([2, 2], [98, 43], 2.2) + bar([98, 2], [2, 43], 2.2) + holes.map(([u, v]) => disc(u, v, zF, 3.4, 'face') + disc(u, v, zF, 1.6, 'sym solid')).join('') +
-      note([50, -56, zF], [880, 90], '92 mm fan', 'fixed to the ears') + note([88, -6, zF], [880, 300], 'Mounting ears') + note([14, 38, zF], [170, 130], 'X-brace frame', '', 'end') +
-      note([97, 22, zB], [880, 460], 'Controller PCB', '100 × 45 mm') + note([104, 22, zT - 22], [880, 630], 'Fan terminal cutout', 'power cutouts on far side') + note([50, 49, zT - 24], [172, 790], 'Dial opening', '', 'end');
+    const d = (pts, z) => 'M' + pts.map(([u, v, w]) => P(u, v, w ?? z).join(',')).join('L') + 'Z';
+    const path = (dd, fill, stroke = INK, w = 1.5) => `<path d="${dd}" fill="${fill}" fill-rule="evenodd" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const box = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+    const ring = (u, v, R, n = 48) => Array.from({ length: n }, (_, i) => [u + R * Math.cos(i * 2 * Math.PI / n), v + R * Math.sin(i * 2 * Math.PI / n)]);
+    const bar = (a, b, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nu = (a[1] - b[1]) / L * w, nv = (b[0] - a[0]) / L * w; return [[a[0] - nu, a[1] - nv], [b[0] - nu, b[1] - nv], [b[0] + nu, b[1] + nv], [a[0] + nu, a[1] + nv]]; };
+    // Materials: [top, face towards +v, face towards +u] as RGB.
+    const HOUSE = [[246, 247, 248], [226, 229, 232], [207, 211, 215]], FAN = [[66, 71, 77], [47, 51, 56], [34, 37, 41]], FR4 = [[53, 86, 43], [46, 73, 40], [36, 58, 32]];
+    const rgb = (c) => `rgb(${c.map(Math.round)})`;
+    // Side faces that point to the viewer. `hole` flips the outline so the inner walls show. All outlines run the same way round.
+    const walls = (pts, z, h, m, hole) => pts.map((a, i) => {
+      const b = pts[(i + 1) % pts.length], k = hole ? -1 : 1, nu = (b[1] - a[1]) * k, nv = (a[0] - b[0]) * k;
+      if (nu + nv <= 1e-6) return '';
+      const t = Math.abs(nu) / (Math.abs(nu) + Math.abs(nv)), c = rgb(m[1].map((x, j) => x + (m[2][j] - x) * t));
+      return path(d([[...a, z], [...b, z], [...b, z - h], [...a, z - h]]), c, pts.length > 12 ? c : INK);
+    }).join('');
+    // Tops drawn as one outline: stroke all, then fill all, so no seams show between joined pieces.
+    const tops = (list, z, m) => list.map((p) => path(p.map((q) => d(q, z)).join(''), 'none', INK, 3)).join('') + list.map((p) => path(p.map((q) => d(q, z)).join(''), rgb(m[0]), 'none')).join('');
+    const solid = (pts, z, h, m) => walls(pts, z, h, m) + tops([[pts]], z, m);
+    const bore = (u, v, z, R = 1.7) => path(d(ring(u, v, R, 24), z), INK, 'none');
+
+    const M3 = [[4.6, 4.6], [95.4, 4.6], [4.6, 40.4], [95.4, 40.4]], EARS = [[8.75, -14.75], [91.25, -14.75]];
+    const OUT = box(-4, -4, 104, 49), IN = box(-1, -1, 101, 46), OPEN = box(2, 2, 98, 43);
+    const H = 60, FT = 10, BOARD = -40, BOSS = -46;
+    const EXPLODE = { pcb: 150, frame: 223, fan: 283 };
+
+    const baseBack = path(d(IN, -H + 4), rgb(HOUSE[2])) + walls(IN, 0, H - 4, HOUSE, true) + tops([[OUT, IN]], 0, HOUSE) +
+      M3.map(([u, v]) => solid(ring(u, v, 3.4), BOSS, H - 4 + BOSS, HOUSE) + bore(u, v, BOSS)).join('');
+    const cut = (u, v0, v1, z0, z1) => path(d([[u, v0, z0], [u, v1, z0], [u, v1, z1], [u, v0, z1]]), INK);
+    const dial = Array.from({ length: 36 }, (_, i) => [50 + 3.6 * Math.cos(i * Math.PI / 18), 49, -26 + 10.5 * Math.sin(i * Math.PI / 18)]);
+    const line = (pts) => `<path d="M${pts.map((p) => P(...p).join(',')).join('L')}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    const baseFront = walls(OUT, 0, H, HOUSE) + path(d([[104, -4], [104, 49], [-4, 49], [-4, 46], [101, 46], [101, -4]], 0), rgb(HOUSE[0]), 'none') +
+      line([[101, -1, 0], [101, 46, 0], [-1, 46, 0]]) + line([[101, -4, 0], [104, -4, 0], [104, 49, 0], [-4, 49, 0], [-4, 46, 0]]) + cut(104, 17.3, 28, -12, -36) + path(d(dial), INK) +
+      `<g class="fade">${M3.slice(1).map(([u, v]) => `<path class="hid" d="${d(ring(u, v, 3.4), BOSS)}"/>`).join('')}</g>`;
+
+    const img = [cx * 100 / 902, cy * 100 / 902, -cx * 45 / 404, cy * 45 / 404, ...P(0, 0, BOARD)].map((v) => v.toFixed(5)).join(' ');
+    const pcb = walls(box(0, 0, 100, 45), BOARD, 6, FR4) + `<image href="assets/img/pcb-render.png" width="902" height="404" preserveAspectRatio="none" transform="matrix(${img})"/>`;
+
+    const ears = EARS.map(([u]) => box(u - 5.5, -21, u + 5.5, -3)), brace = [bar([3, 3], [97, 42], 2.2), bar([97, 3], [3, 42], 2.2)], pads = M3.map(([u, v]) => ring(u, v, 4.6));
+    const frame = `<g class="shade">${path(d(OPEN, 1), '#24272b', 'none')}</g>` + ears.map((e) => walls(e, FT, 8, HOUSE)).join('') + walls(OPEN, FT, FT, HOUSE, true) +
+      [...brace, ...pads].map((b) => walls(b, FT, 6, HOUSE)).join('') + walls(OUT, FT, FT, HOUSE) + tops([...ears.map((e) => [e]), [OUT, OPEN], ...brace.map((b) => [b]), ...pads.map((p) => [p])], FT, HOUSE) +
+      [...M3, ...EARS].map(([u, v]) => bore(u, v, FT)).join('');
+
+    const FC = [50, -56], flange = [[8, -102], [92, -102], [96, -98], [96, -14], [92, -10], [8, -10], [4, -14], [4, -98]];
+    const posts = [[8.75, -97.25], [91.25, -97.25], [8.75, -14.75], [91.25, -14.75]];
+    const blade = (k) => { const at = (R, a) => [FC[0] + R * Math.cos(a), FC[1] + R * Math.sin(a)], a0 = k * 2 * Math.PI / 7, st = Array.from({ length: 13 }, (_, i) => i / 12); return [...st.map((q) => at(13 + 26 * q, a0 + .75 * q * q)), ...st.map((q) => at(39, a0 + .75 + .62 * q)), ...st.map((q) => at(39 - 26 * q, a0 + .62 + .75 * (1 - q) ** 2))]; };
+    const fan = solid(flange, FT + 12, 12, FAN) + walls(ring(...posts[0], 4), FT + 48, 36, FAN) + walls(ring(...FC, 44, 72), FT + 48, 36, FAN) + posts.slice(1).map((p) => walls(ring(...p, 4), FT + 48, 36, FAN)).join('') +
+      solid(flange, FT + 60, 12, FAN) + path(d(ring(...FC, 42, 72), FT + 60), '#17191c') +
+      Array.from({ length: 7 }, (_, k) => path(d(blade(k), FT + 56), '#6b7178', '#17191c', 1.2)).join('') + path(d(ring(...FC, 15), FT + 57), '#4a5057', '#17191c') + posts.map(([u, v]) => bore(u, v, FT + 60)).join('');
+
+    // Screw axes: [u, v, lower z, its part, upper z, its part]
+    const axes = (list, z0, a, z1, b) => list.map(([u, v]) => `<line class="screw" data-a="${[u, v, z0, a, z1, b]}"/>`).join('');
+    // Leaders in the same order as the tags: line points, then the dots.
+    const at = (u, v, z, part) => P(u, v, z + (EXPLODE[part] || 0));
+    const [fanPt, bracePt, pcbPt, bossPt, smdPt, handPt, termPt, dialPt] = [at(96, -90, FT + 60, 'fan'), at(14, 37.6, FT, 'frame'), at(100, 3, BOARD, 'pcb'), at(4.6, 4.6, BOSS), at(22.5, 20, BOARD, 'pcb'), at(95, 22.5, BOARD, 'pcb'), at(104, 22.6, -24), at(50, 49, -26)];
+    const lead = (...ds) => `<g class="lead">${ds.map((pts) => `<path class="lead-line" d="M${pts.map((p) => p.join(',')).join('L')}"/>`).join('')}${ds.map((pts) => { const [x, y] = pts[pts.length - 1]; return `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff"/><circle class="lead-dot" cx="${x}" cy="${y}" r="4.5"/>`; }).join('')}</g>`;
+    $('.iso', slide).innerHTML = baseBack + axes(M3, BOSS, '', BOARD - 6, 'pcb') + `<g data-part="pcb">${pcb}</g><g data-part="base">${baseFront}</g>` + axes(M3, BOARD, 'pcb', 0, 'frame') + `<g data-part="frame">${frame}</g>` + axes(EARS, FT, 'frame', FT, 'fan') + `<g data-part="fan">${fan}</g>` +
+      lead([[1394, 260], [1350, 260], fanPt]) + lead([[526, 400], [570, 400], bracePt]) + lead([[1394, 560], [1200, 560], pcbPt]) + lead([[526, bossPt[1]], bossPt]) + lead([[526, 570], [580, 570], smdPt]) + lead([[1394, 736], [1200, 736], handPt]) + lead([[1394, termPt[1]], termPt], [[1240, termPt[1]], [1240, 1000], [dialPt[0], 1000], dialPt]);
+
+    const parts = ['pcb', 'frame', 'fan'].map((k) => [$(`[data-part="${k}"]`, slide), EXPLODE[k]]), leads = [...slide.querySelectorAll('.lead')], screws = [...slide.querySelectorAll('.screw')].map((el) => [el, el.dataset.a.split(',')]);
+    const shade = $('.shade', slide), hidden = $('.fade', slide);
+    // Seconds: hold, one joint move, then seven labels.
+    const MOVE = 1.5, STILL = 2.5, STEP = .35, FADE = .4, END = STILL + 6 * STEP + FADE;
+    const clamp = (x) => Math.min(1, Math.max(0, x)), ease = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
+    function render(t) {
+      const e = ease(clamp((t - MOVE) / (STILL - MOVE)));
+      parts.forEach(([g, dz]) => g.setAttribute('transform', `translate(0 ${(-dz * e).toFixed(2)})`));
+      screws.forEach(([el, [u, v, z0, a, z1, b]]) => {
+        const [x, y0] = P(+u, +v, +z0 + (EXPLODE[a] || 0) * e), y1 = P(+u, +v, +z1 + EXPLODE[b] * e)[1];
+        Object.entries({ x1: x, x2: x, y1: y0, y2: y1 }).forEach(([k, val]) => el.setAttribute(k, val));
+        el.style.opacity = e;
+      });
+      shade.style.opacity = 1 - e; hidden.style.opacity = e;
+      tags.forEach((el, i) => {
+        const q = 1 - (1 - clamp((t - STILL - i * STEP) / FADE)) ** 3;
+        el.style.opacity = leads[i].style.opacity = q; el.style.transform = `translateY(${(14 * (1 - q)).toFixed(2)}px)`;
+        if (i === 6) noteEl.style.opacity = q;
+      });
+      replay.style.visibility = t >= END ? 'visible' : 'hidden';
+    }
+    let id = 0;
+    const stop = () => { cancelAnimationFrame(id); render(END); };
+    const play = () => {
+      cancelAnimationFrame(id);
+      if (REDUCED) return render(END);
+      let t0 = 0; render(0);
+      const tick = (now) => { t0 = t0 || now; const t = (now - t0) / 1000; render(t); if (t < END) id = requestAnimationFrame(tick); };
+      id = requestAnimationFrame(tick);
+    };
+    slide.addEventListener('slide:enter', play); slide.addEventListener('slide:leave', stop); replay.addEventListener('click', play);
+    render(END);
   }
 
   /* 13: status line and bench matrix */

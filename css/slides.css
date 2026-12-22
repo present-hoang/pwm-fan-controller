@@ -126,9 +126,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 36px; background: v
 #s11 .rules { left: 120px; top: 894px; display: flex; gap: 96px; } #s11 .rules dt { font-size: 23px; color: var(--ink-2); } #s11 .rules dd { font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
 #s11 .shade { opacity: 0; transition: opacity .4s var(--ease); } #s11 .shade.on { opacity: 1; }
 /* 12 */
-#s12 .iso { left: 690px; top: 164px; width: 1150px; } #s12 .asm { left: 120px; top: 256px; width: 540px; }
-#s12 .asm p { color: var(--ink-2); margin-bottom: 36px; }
-.face { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .face.sd { fill: var(--faint); } .ghost { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 9 8; }
+#s12 .iso { left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+#s12 h2 { width: 1500px; } #s12 .tag { width: 390px; } #s12 .tag.l { left: 120px; text-align: right; } #s12 .tag.r { left: 1410px; }
+#s12 .tag h3 { font-size: 26px; line-height: 34px; } #s12 .tag p { font-size: 22px; line-height: 1.36; color: var(--ink-2); margin-top: 4px; text-wrap: balance; }
+#s12 .note { left: 120px; top: 936px; width: 500px; } #s12 .replay { right: 120px; top: 92px; font-size: 22px; }
+#s12 .lead-line { fill: none; stroke: var(--ink-2); stroke-width: 1.6; } #s12 .lead-dot { fill: var(--ink); }
+#s12 .screw { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 7 6; } #s12 .hid { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.ghost { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 9 8; }
 /* 13 */
 #s13 .line { left: 120px; top: 204px; width: 1680px; }
 #s13 .bench { left: 120px; top: 452px; width: 1240px; border-collapse: collapse; font-size: 25px; font-variant-numeric: tabular-nums; }
