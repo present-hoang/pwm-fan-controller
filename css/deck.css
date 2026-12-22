@@ -426,3 +426,80 @@ body {
     transform: translate3d(0, 0, 0) !important;
   }
 }
+
+/* Print / PDF export: 1 slide per A4 landscape page */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--bg) !important;
+  }
+
+  .deck-chrome,
+  .deck-progress,
+  .deck-sr-only,
+  .deck-overview-layer,
+  #s13 .replay {
+    display: none !important;
+  }
+
+  #deck,
+  #deck.is-overview {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  #deck > .slide,
+  #deck.is-overview > .slide {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    display: block !important;
+    width: 1920px !important;
+    height: 1080px !important;
+    zoom: 0.5846;
+    margin: 138.8px auto 0 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    pointer-events: auto !important;
+    overflow: hidden !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+  }
+
+  #deck > .slide:last-child,
+  #deck.is-overview > .slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .draw {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
+  .flow.lit {
+    animation: none !important;
+  }
+}
