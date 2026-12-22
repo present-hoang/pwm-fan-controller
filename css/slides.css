@@ -54,7 +54,8 @@ svg .t-blue { fill: var(--blue); } svg .t-amber { fill: var(--amber); } svg .t-g
 /* 1 */
 #s1 .course { left: 120px; top: 628px; } #s1 .team { left: 640px; top: 628px; }
 #s1 .course, #s1 .team { font-size: 27px; line-height: 1.5; color: var(--ink-2); }
-#s1 .team { color: var(--ink); }
+#s1 .team { color: var(--ink); display: grid; grid-template-columns: auto auto; column-gap: 28px; }
+#s1 .team b { text-align: right; font-weight: inherit; font-variant-numeric: tabular-nums; }
 #s1 .board { left: 960px; top: 172px; width: 850px; }
 #s1 .trace { left: 0; top: 852px; width: 1920px; height: 200px; }
 /* 2 */
