@@ -58,9 +58,10 @@ svg .t-blue { fill: var(--blue); } svg .t-amber { fill: var(--amber); } svg .t-g
 #s1 .board { left: 960px; top: 172px; width: 850px; }
 #s1 .trace { left: 0; top: 852px; width: 1920px; height: 200px; }
 /* 2 */
-#s2 .contrib { left: 120px; top: 236px; width: 1680px; border-collapse: collapse; }
+#s2 .contrib { left: 120px; top: 236px; width: 1680px; border-collapse: collapse; table-layout: fixed; }
 #s2 th { text-align: left; font-size: 24px; font-weight: 500; color: var(--ink-2); padding: 0 32px 18px 0; border-bottom: 2px solid var(--ink); }
-#s2 th:last-child { text-align: right; padding-right: 0; }
+#s2 th:nth-child(1) { width: 24%; } #s2 th:nth-child(2) { width: 15%; } #s2 th:nth-child(3) { width: 46%; }
+#s2 th:last-child { width: 15%; text-align: right; padding-right: 0; }
 #s2 td { font-size: 28px; line-height: 1.42; padding: 30px 32px 30px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 #s2 td:nth-child(1) { font-weight: 600; white-space: nowrap; }
 #s2 td:nth-child(2) { font-family: var(--mono); font-size: 24px; color: var(--ink-2); white-space: nowrap; }
