@@ -61,8 +61,8 @@
     slide.addEventListener('slide:leave', () => [...running].forEach((j) => j.end()));
   }
 
-  /* 1 and 15: the simulated PWM output as a signature line */
-  for (const id of ['s1', 's15']) {
+  /* 1, 15 and 16: the simulated PWM output as a signature line */
+  for (const id of ['s1', 's15', 's16']) {
     const d = SIM.raw['75'];
     $(`#${id} .trace`).innerHTML = `<path class="ln s-blue draw" pathLength="1" d="${poly(d.t, d.pwm, lin(25, 50, 0, 1920), lin(0, 10.5, 170, 30))}"/>`;
   }

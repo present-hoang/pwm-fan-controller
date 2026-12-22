@@ -152,4 +152,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 36px; background: v
 #s15 .sum { left: 120px; top: 490px; width: 1680px; display: flex; justify-content: space-between; } #s15 .sum div { display: flex; flex-direction: column-reverse; }
 #s15 .sum dd { font-size: 60px; font-weight: 600; letter-spacing: -.035em; } #s15 .sum dt { font-size: 25px; color: var(--ink-2); }
 #s15 .trace { left: 0; top: 690px; width: 1920px; height: 200px; }
-#s15 .thanks { left: 120px; top: 936px; font-weight: 600; font-size: 32px; } #s15 .src { right: 120px; top: 944px; }
+#s15 .src { left: 120px; top: 944px; }
+/* 16 */
+#s16 h2 { top: 330px; font-size: 144px; line-height: 1.04; letter-spacing: -.045em; }
+#s16 .ask { left: 126px; top: 516px; font-size: 52px; letter-spacing: -.02em; color: var(--ink-2); }
+#s16 .trace { left: 0; top: 760px; width: 1920px; height: 200px; }
