@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 V PWM Fan Speed Controller | EE090IU Project #6</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/deck.css">
+<link rel="stylesheet" href="css/slides.css">
+</head>
+<body>
+<main id="deck">
+
+<section class="slide" id="s1" data-title="12 V PWM Fan Speed Controller" data-act="Introduction" data-theme="light">
+  <h1>12 V PWM<br>Fan Speed<br>Controller</h1>
+  <p class="course">Project #6, EE090IU Electronics Devices<br>School of Electrical Engineering<br>International University, VNU-HCM</p>
+  <p class="team">Nguyễn Đình Phú Hải<br>Nguyễn Trần Minh Thiên<br>Nguyễn Đức Hiệp<br>Ngô Gia Phát<br>Tống Khánh Hoàng</p>
+  <img class="board" src="assets/img/pcb-render.png" alt="KiCad render of the 100 by 45 mm controller board">
+  <svg class="trace" viewBox="0 0 1920 200" aria-hidden="true"></svg>
+</section>
+
+<section class="slide" id="s2" data-title="Engineering problem" data-act="Introduction" data-theme="light">
+  <h2>A capacitor inside two-wire fans defeats fast PWM</h2>
+  <div class="why">
+    <h3>Linear control wastes power</h3>
+    <p>Dropping 12 V to 6 V across a series device feeding 39 Ω turns <b class="amber">0.92 W</b> into heat.</p>
+    <h3>PWM switches instead</h3>
+    <p>At the 50% dial position the MOSFET loses <b>1.22 mW</b> in simulation.</p>
+    <h3>The usual 25 kHz does not work here</h3>
+    <p>Two-wire fans have no PWM input. Their internal decoupling capacitor sits directly across the switched supply.</p>
+  </div>
+  <figure class="caps">
+    <svg viewBox="0 0 1000 700" role="img" aria-label="Fan voltage at 25 kHz stays near 12 volts. At 107 hertz it falls during every off interval."></svg>
+    <figcaption>Calculated RC illustration at 50% duty: 47 µF assumed inside the fan, 39 Ω load.</figcaption>
+  </figure>
+</section>
+
+<section class="slide" id="s3" data-title="Design requirements" data-act="Introduction" data-theme="light">
+  <h2>What the controller must do</h2>
+  <svg class="dim" viewBox="0 0 860 460" role="img" aria-label="Board outline, 100 by 45 millimetres with four M3 holes"></svg>
+  <dl class="big">
+    <div><dt>PWM carrier</dt><dd>105 to 115<i>Hz</i></dd></div>
+    <div><dt>Duty cycle</dt><dd>8 to 92<i>%</i></dd></div>
+  </dl>
+  <dl class="specs">
+    <div><dt>Supply</dt><dd>12 V nominal<br>up to 15 V DC</dd></div>
+    <div><dt>Load</dt><dd>Two-wire DC fan<br>rated 0.5 A or more</dd></div>
+    <div><dt>Active parts</dt><dd>NE555P timer<br>AO3400A N-MOSFET</dd></div>
+    <div><dt>Protection</dt><dd>Reverse polarity, backfeed,<br>short circuit, flyback</dd></div>
+  </dl>
+</section>
+
+<section class="slide" id="s4" data-title="System architecture" data-act="Circuit design" data-theme="light">
+  <h2>One power path, one control path</h2>
+  <svg class="arch" viewBox="0 0 1680 560" role="img" aria-label="Block diagram. Power runs from the 12 volt input through protection to the fan and the MOSFET. Control runs from the NE555P through the gate drive to the MOSFET."></svg>
+  <div class="explore">
+    <div class="tabs" role="group" aria-label="Highlight a block"></div>
+    <p class="say" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="slide" id="s5" data-title="NE555P PWM generation" data-act="Circuit design" data-theme="light">
+  <h2>Two diodes split charge and discharge</h2>
+  <svg class="osc" viewBox="0 -10 800 620" role="img" aria-label="NE555P astable circuit with steering diodes D4 and D5"></svg>
+  <div class="phase"><b></b><span></span></div>
+  <svg class="ramp" viewBox="0 0 820 520" role="img" aria-label="Timing capacitor voltage and PWM output"></svg>
+  <div class="dial">
+    <label for="duty">RV1 dial</label>
+    <input id="duty" type="range" min="0" max="100" value="50" step="1">
+    <span class="cap">Duty cycle</span><output class="d" for="duty"></output>
+    <p class="hi"></p><p class="lo"></p>
+  </div>
+  <p class="note">Ideal equations, T = ln 2 · (R1 + R6 + RV1) · C2 = 8.318 ms. Animation slowed about 500 times.</p>
+</section>
+
+<section class="slide" id="s6" data-title="Frequency and duty-cycle engineering" data-act="Circuit design" data-theme="light">
+  <h2>Diode drops move the carrier<br>from 120 Hz to 107 Hz</h2>
+  <svg class="overlay" viewBox="0 0 1080 520" role="img" aria-label="Ideal and simulated capacitor voltage at the 50 percent dial position"></svg>
+  <div class="because">
+    <p><b>0.55 to 0.70 V</b> across D4 and D5 leaves less voltage to drive the timing current, so both intervals stretch.</p>
+    <p class="eq">ideal&nbsp;&nbsp;ln 2 = 0.693<br>with V<sub>D</sub>&nbsp;&nbsp;ln <span class="frac"><span>2V<sub>CC</sub>/3 − V<sub>D</sub></span><span>V<sub>CC</sub>/3 − V<sub>D</sub></span></span> ≈ 0.78</p>
+    <p class="small">Hand check with V<sub>CC</sub> = 11.7 V and V<sub>D</sub> = 0.6 V gives 107 Hz.</p>
+    <p>Both intervals stretch together, so duty stays within <b>0.36</b> percentage points of the ideal line.</p>
+  </div>
+  <svg class="band" viewBox="0 0 1680 230" role="img" aria-label="Logarithmic frequency axis with 107 hertz between jerky motion and capacitor hold-up"></svg>
+</section>
+
+<section class="slide" id="s7" data-title="MOSFET power stage and protection" data-act="Circuit design" data-theme="light">
+  <h2>When Q1 opens, the inductor current needs a path</h2>
+  <svg class="stage" viewBox="-30 -60 1130 650" role="img" aria-label="Power stage from the inputs to the fan, MOSFET and flyback diode"></svg>
+  <div class="side">
+    <div class="seg" role="group" aria-label="MOSFET state"><button type="button" data-q="on" aria-pressed="true">Q1 on</button><button type="button" data-q="off" aria-pressed="false">Q1 off</button></div>
+    <p class="state" aria-live="polite"></p>
+    <p class="src">LTspice values, dial at 50%</p><dl class="read"></dl>
+    <dl class="parts">
+      <dt>D1, D2</dt><dd>Block reverse polarity and backfeed between inputs</dd>
+      <dt>F1</dt><dd>1 A to 1.5 A, opens on a sustained short</dd>
+      <dt>R2</dt><dd>Limits gate current, damps ringing</dd>
+      <dt>R3</dt><dd>Holds Q1 off if U1 is removed</dd>
+      <dt>C1</dt><dd>100 µF, supplies the 107 Hz current steps</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="slide" id="s8" data-title="LTspice simulation setup" data-act="Simulation and hardware" data-theme="light">
+  <h2>The LTspice model: a 12 V supply driving 39 Ω and 2 mH</h2>
+  <svg class="full" viewBox="-10 -14 1760 640" role="img" aria-label="Simulated circuit with probe points"></svg>
+  <dl class="cond">
+    <div><dt>Dial positions</dt><dd>25, 50, 75, 100%</dd><p>0% and power-off come from separate data files</p></div>
+    <div><dt>Transient run</dt><dd>25 to 50 ms</dd><p>10 µs maximum step, recorded after start-up</p></div>
+    <div><dt>Fan load</dt><dd>298 mA peak</dd><p>A linear stand-in, not a real motor model</p></div>
+    <div><dt>Probes</dt><dd class="blue">3 voltages, 1 current</dd><p>Same nodes as test points TP2, TP3 and TP5</p></div>
+  </dl>
+</section>
+
+<section class="slide" id="s9" data-title="PWM waveform analysis" data-act="Simulation and hardware" data-theme="light">
+  <h2>Frequency holds while duty follows the dial</h2>
+  <div class="seg ops" role="group" aria-label="Dial position"></div>
+  <svg class="scope" viewBox="0 0 1240 760" role="img" aria-label="Simulated waveforms for the selected dial position"></svg>
+  <dl class="vals"></dl>
+  <p class="src">LTspice simulation, 12 V input</p>
+</section>
+
+<section class="slide" id="s10" data-title="Performance results" data-act="Simulation and hardware" data-theme="light">
+  <h2>Efficiency reaches 92.3%, with under 2.3 mW lost in Q1</h2>
+  <svg class="eff" viewBox="0 0 960 680" role="img" aria-label="Simulated efficiency rises from 80.3 percent at the 25 percent dial position to 92.3 percent at 100 percent"></svg>
+  <svg class="cur" viewBox="0 0 640 320" role="img" aria-label="Average fan current rises from 23.3 to 272.07 milliamps"></svg>
+  <svg class="loss" viewBox="0 0 640 320" role="img" aria-label="MOSFET average loss rises from 0.71 to 2.24 milliwatts"></svg>
+  <p class="mean">The timer and LEDs draw a nearly fixed current. At low duty that overhead is a large share of a small output, so efficiency climbs as the fan takes more power.</p>
+  <p class="src">LTspice simulation, 12 V input, 39 Ω + 2 mH load</p>
+</section>
+
+<section class="slide" id="s11" data-title="PCB design and routing" data-act="Simulation and hardware" data-theme="light">
+  <h2>100 × 45 mm, with the switching loop kept short</h2>
+  <svg class="pcb" viewBox="0 -70 1260 670" role="img" aria-label="KiCad board render with selectable regions"></svg>
+  <div class="regions" role="group" aria-label="Highlight a board region"></div>
+  <p class="say" aria-live="polite"></p>
+  <dl class="rules">
+    <div><dt>Power traces</dt><dd>0.9 mm</dd></div><div><dt>Signal traces</dt><dd>0.35 mm</dd></div>
+    <div><dt>Copper</dt><dd>2 layers, GND pours</dd></div><div><dt>Mounting</dt><dd>4 × M3</dd></div>
+  </dl>
+</section>
+
+<section class="slide" id="s12" data-title="Mechanical design and assembly" data-act="Simulation and hardware" data-theme="light">
+  <h2>The enclosure bolts straight onto a 92 mm fan</h2>
+  <svg class="iso" viewBox="0 0 1180 860" role="img" aria-label="Exploded concept drawing of the frame, board and base"></svg>
+  <div class="asm">
+    <h3>Printed housing</h3>
+    <p>Four M3 screw bosses clamp the board between the frame and the base. The X‑brace leaves the top open to airflow.</p>
+    <h3>Factory-placed parts</h3>
+    <p>Q1, all diodes and LEDs, R1 to R6 and C2 to C4 are surface-mount.</p>
+    <h3>Hand-soldered parts</h3>
+    <p>U1 socket, fuse holder, connectors, RV1, C1 and the six test points are through-hole.</p>
+    <p class="note">Concept drawing based on the report text. It is not the SolidCraft model and not to scale.</p>
+  </div>
+</section>
+
+<section class="slide" id="s13" data-title="Validation status" data-act="Validation and conclusion" data-theme="light">
+  <h2>Design work is complete. Bench tests wait for the PCB.</h2>
+  <svg class="line" viewBox="0 0 1680 190" role="img" aria-label="Schematic, simulation, PCB layout and enclosure are complete. PCB arrival, assembly and bench tests are pending."></svg>
+  <table class="bench">
+    <caption>Bench matrix: 12 V, 2 A adapter with a two-wire 12 V fan</caption>
+    <thead><tr><th>Dial</th><th>Simulated f</th><th>Simulated duty</th><th>Measured f</th><th>Measured duty</th><th>Drain overshoot</th><th>Fan behaviour</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="tps">
+    <h3>Oscilloscope points</h3>
+    <dl><dt>TP2</dt><dd>C_TIMING</dd><dt>TP3</dt><dd>PWM_OUT</dd><dt>TP4</dt><dd>MOS_GATE</dd><dt>TP5</dt><dd>MOS_DRAIN</dd></dl>
+    <p>Fan start-up, temperature and real efficiency are also still to be measured.</p>
+  </div>
+</section>
+
+<section class="slide" id="s14" data-title="Limitations and future improvements" data-act="Validation and conclusion" data-theme="light">
+  <h2>At 15 V, gate voltage is the first limit to check</h2>
+  <svg class="gate" viewBox="0 0 1680 330" role="img" aria-label="Gate voltage is about 10.2 volts from a 12 volt supply and about 13.2 volts from 15 volts, above a possible 12 volt limit"></svg>
+  <div class="open">
+    <div class="row head"><span>Open question</span><span>Planned response</span></div>
+    <div class="row"><p><b>Gate margin.</b> Confirm the V<sub>GS</sub> rating of the sourced AO3400A.</p><p>Add a 10 to 12 V Zener from gate to source.</p></div>
+    <div class="row"><p><b>Start-up.</b> Locked-rotor inrush and static friction at low duty.</p><p>Add a short full-power kick pulse.</p></div>
+    <div class="row"><p><b>Acoustic noise</b> near 107 Hz.</p><p>Listen and measure on the bench with real fans.</p></div>
+    <div class="row"><p><b>R1 heating.</b> 197 mW at 15 V and 0% dial, 79% of its 0.25 W rating.</p><p>Keep 12 V as the nominal supply.</p></div>
+  </div>
+  <div class="later">
+    <h3>Next versions</h3>
+    <p>NTC thermistor for temperature-controlled speed</p>
+    <p>Brackets for 80 mm and 120 mm fans</p>
+  </div>
+</section>
+
+<section class="slide" id="s15" data-title="Conclusion" data-act="Validation and conclusion" data-theme="light">
+  <h2>The controller works in simulation.<br>The board is next.</h2>
+  <dl class="sum">
+    <div><dt>Stable carrier across the dial</dt><dd>105.5 to 108.0<i>Hz</i></dd></div>
+    <div><dt>Duty-cycle control</dt><dd>8.3 to 91.4<i>%</i></dd></div>
+    <div><dt>Highest average MOSFET loss</dt><dd>2.24<i>mW</i></dd></div>
+    <div><dt>Drain overshoot, clamped by D3</dt><dd>+0.30<i>V</i></dd></div>
+  </dl>
+  <svg class="trace" viewBox="0 0 1920 200" aria-hidden="true"></svg>
+  <p class="thanks">Thank you. We welcome your questions.</p>
+  <p class="src">All values are LTspice results. Hardware validation is pending.</p>
+</section>
+
+</main>
+<script src="js/sim-data.js"></script>
+<script src="js/schematic.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/deck.js"></script>
+</body>
+</html>
