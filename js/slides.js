@@ -52,8 +52,8 @@
     });
   }
   const COUNTED = {
-    s2: '.why b, svg .avg', s3: '.big dd, .specs dd, .dim .name', s6: '.because b, .overlay .ref', s7: '.read dd', s8: '.cond dd', s9: '.vals dd',
-    s10: 'svg .big-n, svg .ref', s11: '.rules dd, .pcb .ref', s13: 'td:nth-child(2), td:nth-child(3)', s14: '.gate .name', s15: '.sum dd',
+    s2: 'td:nth-child(4)', s3: '.why b, svg .avg', s4: '.big dd, .specs dd, .dim .name', s7: '.because b, .overlay .ref', s8: '.read dd', s9: '.cond dd', s10: '.vals dd',
+    s11: 'svg .big-n, svg .ref', s12: '.rules dd, .pcb .ref', s14: 'td:nth-child(2), td:nth-child(3)', s15: '.gate .name', s16: '.sum dd',
   };
   for (const [id, targets] of Object.entries(COUNTED)) {
     const slide = document.getElementById(id);
@@ -61,13 +61,13 @@
     slide.addEventListener('slide:leave', () => [...running].forEach((j) => j.end()));
   }
 
-  /* 1, 15 and 16: the simulated PWM output as a signature line */
-  for (const id of ['s1', 's15', 's16']) {
+  /* 1, 16 and 17: the simulated PWM output as a signature line */
+  for (const id of ['s1', 's16', 's17']) {
     const d = SIM.raw['75'];
     $(`#${id} .trace`).innerHTML = `<path class="ln s-blue draw" pathLength="1" d="${poly(d.t, d.pwm, lin(25, 50, 0, 1920), lin(0, 10.5, 170, 30))}"/>`;
   }
 
-  /* 2: RC illustration of the fan's internal capacitor */
+  /* 3: RC illustration of the fan's internal capacitor */
   {
     const tau = 39 * 47e-6, V = 12;
     const plot = (y0, freq, periods, unit, k, title) => {
@@ -86,13 +86,13 @@
         `<path class="ln ${last > 6 ? 's-amber' : 's-blue'}" d="${poly(t, v, sx, sy)}"/>` +
         [0, 1, 2].map((p) => T(sx(p * P), sy(0) + 32, `${f(p * P * k, unit === 'µs' ? 0 : 1)}`, '', 'middle')).join('') + T(1000, sy(0) + 32, unit, '', 'end');
     };
-    $('#s2 .caps svg').innerHTML = plot(0, 25000, 2.5, 'µs', 1e6, 'At 25 kHz the fan voltage never falls') + plot(370, 107.26, 2.5, 'ms', 1e3, 'At 107 Hz it falls every cycle');
+    $('#s3 .caps svg').innerHTML = plot(0, 25000, 2.5, 'µs', 1e6, 'At 25 kHz the fan voltage never falls') + plot(370, 107.26, 2.5, 'ms', 1e3, 'At 107 Hz it falls every cycle');
   }
 
-  /* 3: board outline at 7 px per mm. Hole positions follow the KiCad render. */
+  /* 4: board outline at 7 px per mm. Hole positions follow the KiCad render. */
   {
     const x = 1, y = 96, w = 700, h = 315, hole = [[32.5, 32], [667.5, 32], [32.5, 283], [667.5, 283]];
-    $('#s3 .dim').innerHTML = rect(x + 22, y + 22, w, h, 'ghost') + rect(x, y, w, h, 'box') +
+    $('#s4 .dim').innerHTML = rect(x + 22, y + 22, w, h, 'ghost') + rect(x, y, w, h, 'box') +
       hole.map(([a, b]) => `<circle class="sym" cx="${x + a}" cy="${y + b}" r="11.2"/>${ln(x + a - 20, y + b, x + a + 20, y + b, 'axis')}${ln(x + a, y + b - 20, x + a, y + b + 20, 'axis')}`).join('') +
       ln(x, y - 8, x, 28, 'axis') + ln(x + w, y - 8, x + w, 28, 'axis') + ln(x, 40, x + w, 40, 'axis') +
       `<path class="solid" d="M${x},40l16,-6v12ZM${x + w},40l-16,-6v12Z"/>` + rect(x + 270, 20, 160, 40, '', 'fill="var(--bg)"') + T(x + w / 2, 50, '100 mm', 'name', 'middle') +
@@ -101,10 +101,10 @@
       T(x + 72, y + 41, '4 × M3', 'ref') + T(x + w / 2, y + 150, '2 copper layers', 'name', 'middle') + T(x + w / 2, y + 184, '6 oscilloscope test points', '', 'middle');
   }
 
-  /* 4: architecture explorer */
+  /* 5: architecture explorer */
   {
     const box = (x, y, w, h, a, b) => rect(x, y, w, h, 'box') + T(x + w / 2, y + h / 2 - 4, a, 'lead', 'middle') + T(x + w / 2, y + h / 2 + 32, b, 'val', 'middle');
-    const svg = $('#s4 .arch');
+    const svg = $('#s5 .arch');
     svg.innerHTML = `
       <g data-b="prot"><path class="pw" d="M220,120H330M630,120H760"/>${box(0, 55, 220, 130, '12 V input', 'J1 or J2')}${box(330, 55, 300, 130, 'Input protection', 'D1 D2, F1, C1')}</g>
       <g data-b="mos"><path class="pw" d="M760,120H1240M1360,185V360M1360,490V520"/>
@@ -122,17 +122,17 @@
       mos: 'The AO3400A switches the ground side of the fan through 26.5 mΩ or less. R2 limits gate current, and R3 keeps the fan off by default.',
       fly: 'When the MOSFET opens, D3 lets the inductive fan current circulate and decay. The drain rises only 0.30 V above the supply rail.',
     };
-    const pick = group($('#s4 .tabs'), [['prot', 'Input protection'], ['pwm', 'PWM generator'], ['mos', 'MOSFET stage'], ['fly', 'Flyback path']], (k) => {
+    const pick = group($('#s5 .tabs'), [['prot', 'Input protection'], ['pwm', 'PWM generator'], ['mos', 'MOSFET stage'], ['fly', 'Flyback path']], (k) => {
       svg.classList.toggle('pick', !!k);
       svg.querySelectorAll('[data-b]').forEach((g) => g.classList.toggle('on', g.dataset.b.split(' ').includes(k)));
-      $('#s4 .say').textContent = say[k];
+      $('#s5 .say').textContent = say[k];
     }, { clear: true });
     svg.addEventListener('click', (e) => { const g = e.target.closest('[data-b]'); pick(g && !g.classList.contains('on') ? g.dataset.b.split(' ')[0] : null); });
   }
 
-  /* 5: PWM duty-cycle explorer, ideal equations from the report */
+  /* 6: PWM duty-cycle explorer, ideal equations from the report */
   {
-    const slide = $('#s5'), osc = $('.osc', slide), ramp = $('.ramp', slide), input = $('#duty');
+    const slide = $('#s6'), osc = $('.osc', slide), ramp = $('.ramp', slide), input = $('#duty');
     const V = 12, C = 1e-6, SPAN = 20, sx = lin(0, SPAN, 70, 810), sy = lin(0, 12, 290, 20), sp = lin(0, 1, 470, 370);
     osc.innerHTML = S.timer(.5) + ['ch', 'dis'].map((k) => `<path class="track ${k === 'ch' ? 's-blue' : 's-amber'} ${k}"/><path class="flow ${k === 'ch' ? 's-blue' : 's-amber'} ${k}"/>`).join('');
     let th, tl, Rc, Rd;
@@ -172,7 +172,7 @@
     loop(slide, (s) => { now = (s * 2) % (2 * (th + tl)); show(now); });
   }
 
-  /* 6: ideal period against the simulated one, then where 107 Hz sits */
+  /* 7: ideal period against the simulated one, then where 107 Hz sits */
   {
     const d = SIM.raw['50'], VCC = 11.69, sx = lin(0, 14, 70, 1060), sy = lin(3, 9, 440, 60);
     let i0 = 1; while (!(d.pwm[i0 - 1] < 5 && d.pwm[i0] >= 5)) i0++;
@@ -181,20 +181,20 @@
     const it = [], iv = [], RC = 6; // 6 kΩ · 1 µF at the 50% position, in ms
     for (let i = 0; i <= 700; i++) { const x = 14 * i / 700, p = x % (2 * RC * Math.LN2), h = RC * Math.LN2; it.push(x); iv.push(p < h ? VCC - VCC * 2 / 3 * Math.exp(-p / RC) : VCC * 2 / 3 * Math.exp(-(p - h) / RC)); }
     const a = sx(2 * RC * Math.LN2), b = sx(1000 / report(50).freq);
-    $('#s6 .overlay').innerHTML = [4, 6, 8].map((y) => ln(70, sy(y), 1060, sy(y)) + T(56, sy(y) + 7, `${y} V`, '', 'end')).join('') +
+    $('#s7 .overlay').innerHTML = [4, 6, 8].map((y) => ln(70, sy(y), 1060, sy(y)) + T(56, sy(y) + 7, `${y} V`, '', 'end')).join('') +
       [0, 2, 4, 6, 8, 10, 12].map((x) => T(sx(x), 476, x, '', 'middle')).join('') + T(1060, 476, 'ms', '', 'end') +
       rect(a, 60, f(b - a), 380, '', 'fill="var(--amber)" opacity=".2"') + ln(a, 44, a, 440, 'axis') + ln(b, 44, b, 440, 'axis') +
       `<path class="ln s-grey" stroke-dasharray="4 11" d="${poly(it, iv, sx, sy)}"/><path class="ln s-blue" d="${poly(t, v, sx, sy)}"/>` +
       T(a - 14, 36, 'ideal 8.32 ms', 'ref', 'end') + T(b + 14, 36, `simulated ${f(1000 / report(50).freq)} ms`, 'ref t-blue') + T(70, 512, 'V(C_TIMING), dial at 50%', '');
     const lx = (hz) => lin(1, 5, 0, 1680)(Math.log10(hz)), m = lx(107), k = lx(25000);
-    $('#s6 .band').innerHTML = ln(0, 130, 1680, 130, 'axis') + [10, 100, 1000, 10000, 100000].map((h) => ln(lx(h), 122, lx(h), 138, 'axis') + T(lx(h), 170, h < 1000 ? `${h} Hz` : `${h / 1000} kHz`, '', h === 10 ? 'start' : h === 1e5 ? 'end' : 'middle')).join('') +
+    $('#s7 .band').innerHTML = ln(0, 130, 1680, 130, 'axis') + [10, 100, 1000, 10000, 100000].map((h) => ln(lx(h), 122, lx(h), 138, 'axis') + T(lx(h), 170, h < 1000 ? `${h} Hz` : `${h / 1000} kHz`, '', h === 10 ? 'start' : h === 1e5 ? 'end' : 'middle')).join('') +
       `<circle class="f-blue" cx="${m}" cy="130" r="13"/><circle class="f-amber" cx="${k}" cy="130" r="13"/>` +
       T(m + 24, 100, '107 Hz', 'lead t-blue') + T(m + 24, 66, 'smooth motion, capacitor still discharges', '') + T(0, 66, 'slower: blades', '') + T(0, 96, 'move in jerks', '') + T(k, 100, '25 kHz', 'lead t-amber', 'middle') + T(k, 66, 'capacitor holds up', '', 'middle');
   }
 
-  /* 7: MOSFET switching states */
+  /* 8: MOSFET switching states */
   {
-    const ox = 490, svg = $('#s7 .stage');
+    const ox = 490, svg = $('#s8 .stage');
     svg.innerHTML = `${S.wire([0, 0], [70, 0])}${S.diode(110, 0, 0, true)}${S.wire([150, 0], [190, 0], [190, 100], [150, 100])}${S.wire([0, 100], [70, 100])}${S.diode(110, 100, 0, true)}
       <circle class="sym fillsym" cx="0" cy="0" r="8"/><circle class="sym fillsym" cx="0" cy="100" r="8"/>
       ${S.wire([190, 50], [800, 50])}${rect(228, 36, 64, 28, 'sym fillsym')}${S.wire([228, 50], [292, 50])}${S.dot(190, 50)}${S.dot(400, 50)}${S.wire([400, 50], [400, 90])}${S.cap(400, 130, 90)}${S.gnd(400, 184)}
@@ -207,20 +207,20 @@
       on: ['The gate is high. Fan current flows from the rail, through the fan and Q1, to ground.', [['MOS_GATE', '10.2 V'], ['MOS_DRAIN', '8.5 mV'], ['I(fan)', '298 mA']]],
       off: ['The gate is low. Stored fan current circulates through D3 and decays with a 51.3 µs time constant.', [['MOS_GATE', '0.1 V'], ['MOS_DRAIN peak', '+0.30 V over rail'], ['I(fan)', 'decays to 0']]],
     };
-    $('#s7 .seg').querySelectorAll('button').forEach((b) => { b.dataset.k = b.dataset.q; });
-    group($('#s7 .seg'), null, (k) => {
+    $('#s8 .seg').querySelectorAll('button').forEach((b) => { b.dataset.k = b.dataset.q; });
+    group($('#s8 .seg'), null, (k) => {
       svg.querySelectorAll('.on').forEach((e) => e.classList.toggle('lit', k === 'on'));
       svg.querySelectorAll('.off').forEach((e) => e.classList.toggle('lit', k === 'off'));
-      $('#s7 .state').textContent = states[k][0];
-      $('#s7 .read').innerHTML = states[k][1].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-      if ($('#s7').classList.contains('is-active')) { [...running].forEach((j) => j.end()); count($('#s7'), COUNTED.s7); }
+      $('#s8 .state').textContent = states[k][0];
+      $('#s8 .read').innerHTML = states[k][1].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+      if ($('#s8').classList.contains('is-active')) { [...running].forEach((j) => j.end()); count($('#s8'), COUNTED.s8); }
     }, { start: 'on' });
   }
 
-  /* 8: full simulated circuit */
+  /* 9: full simulated circuit */
   {
     const probe = (x, y, X, Y, s, a = 'start') => ln(x, y, X, Y, 's-blue" stroke-width="2') + `<circle class="f-blue" cx="${x}" cy="${y}" r="8"/>` + T(X + (a === 'end' ? -8 : a === 'middle' ? 0 : 8), Y + (a === 'middle' ? -8 : 7), s, 'val t-blue', a);
-    $('#s8 .full').innerHTML = `${S.wire([30, 220], [30, 50], [70, 50])}${S.diode(110, 50, 0, true)}${S.wire([150, 50], [170, 50])}${S.resistor(210, 50)}${S.wire([250, 50], [330, 50])}
+    $('#s9 .full').innerHTML = `${S.wire([30, 220], [30, 50], [70, 50])}${S.diode(110, 50, 0, true)}${S.wire([150, 50], [170, 50])}${S.resistor(210, 50)}${S.wire([250, 50], [330, 50])}
       <circle class="sym" cx="30" cy="252" r="32"/>${S.wire([30, 284], [30, 340])}${S.gnd(30, 354)}${T(30, 247, '+', 'ref', 'middle')}${T(30, 273, '−', 'ref', 'middle')}
       ${S.dot(290, 50)}${S.wire([290, 50], [290, 90])}${S.cap(290, 130, 90)}${S.gnd(290, 184)}
       <circle class="sym fillsym" cx="336" cy="50" r="6"/><circle class="sym fillsym" cx="386" cy="50" r="6"/><path class="sym" d="M341,47L382,28"/>${S.wire([392, 50], [730, 50])}
@@ -231,25 +231,25 @@
       ${T(-10, 612, 'Q1 uses an equivalent VDMOS model. Status LEDs, C3, C4 and the pin 4 tie to VCC are simulated but not drawn.', 'val')}`;
   }
 
-  /* 9: operating point comparison on traces from the LTspice RAW file */
+  /* 10: operating point comparison on traces from the LTspice RAW file */
   {
     const tracks = [['vc', 'V(C_TIMING)', 0, 12, [0, 12], 'V', 's-blue'], ['pwm', 'V(PWM_OUT)', 0, 12, [0, 12], 'V', 's-blue'], ['drain', 'V(MOS_DRAIN)', 0, 12.5, [0, 12], 'V', 's-amber'], ['ifan', 'I(L_fan)', 0, 310, [0, 300], 'mA', 's-amber']];
-    const svg = $('#s9 .scope'), sx = lin(25, 50, 90, 1230);
+    const svg = $('#s10 .scope'), sx = lin(25, 50, 90, 1230);
     svg.innerHTML = [25, 30, 35, 40, 45, 50].map((t) => ln(sx(t), 0, sx(t), 712) + T(sx(t), 748, t === 50 ? '50 ms' : t, '', t === 50 ? 'end' : 'middle')).join('') +
       tracks.map(([, name, , , ticks, u], i) => { const y = lin(0, ticks[1], 160 + i * 182, 44 + i * 182); return ln(90, y(0), 1230, y(0), 'axis') + ticks.map((v) => T(78, y(v) + 7, v ? `${v} ${u}` : 0, '', 'end')).join('') + rect(96, 4 + i * 182, 170, 30, '', 'fill="var(--bg)"') + T(100, 26 + i * 182, name, 'ref'); }).join('') +
       '<clipPath id="sweep"><rect x="0" y="-20" width="1240" height="800"/></clipPath><g class="live" clip-path="url(#sweep)"></g>';
     const sweep = () => { if (!REDUCED) $('#sweep rect', svg).animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }); };
-    group($('#s9 .ops'), [25, 50, 75, 100].map((p) => [String(p), `${p}%`]), (k) => {
+    group($('#s10 .ops'), [25, 50, 75, 100].map((p) => [String(p), `${p}%`]), (k) => {
       const d = SIM.raw[k], r = report(+k);
       $('.live', svg).innerHTML = tracks.map(([key, , , , ticks, , c], i) => `<path class="ln ${c}" style="stroke-width:3" d="${poly(d.t, d[key], sx, lin(0, ticks[1], 160 + i * 182, 44 + i * 182))}"/>`).join('');
-      $('#s9 .vals').innerHTML = [['Duty cycle', f(r.duty), '%'], ['Frequency', f(r.freq), 'Hz'], ['Average fan current', f(r.ifan), 'mA'], ['Q1 average loss', f(r.loss), 'mW'], ['Efficiency', f(r.eff, 1), '%']].map(([a, b, u]) => `<dt>${a}</dt><dd>${b}<i>${u}</i></dd>`).join('');
+      $('#s10 .vals').innerHTML = [['Duty cycle', f(r.duty), '%'], ['Frequency', f(r.freq), 'Hz'], ['Average fan current', f(r.ifan), 'mA'], ['Q1 average loss', f(r.loss), 'mW'], ['Efficiency', f(r.eff, 1), '%']].map(([a, b, u]) => `<dt>${a}</dt><dd>${b}<i>${u}</i></dd>`).join('');
       sweep();
-      if ($('#s9').classList.contains('is-active')) { [...running].forEach((j) => j.end()); count($('#s9'), COUNTED.s9); }
+      if ($('#s10').classList.contains('is-active')) { [...running].forEach((j) => j.end()); count($('#s10'), COUNTED.s10); }
     }, { start: '50' });
-    $('#s9').addEventListener('slide:enter', sweep);
+    $('#s10').addEventListener('slide:enter', sweep);
   }
 
-  /* 10: results */
+  /* 11: results */
   {
     const chart = (svg, title, key, lo, hi, ticks, unit, d, box, cls, big) => {
       const rows = SIM.summary.filter((r) => r[key] != null), [L, Tp, R, B] = box, sx = lin(0, 100, L, R), sy = lin(lo, hi, B, Tp);
@@ -258,14 +258,14 @@
         `<path class="ln ${cls}" d="${poly(rows.map((r) => r.pot), rows.map((r) => r[key]), sx, sy)}"/>` +
         rows.map((r, i) => `<circle class="pt ${cls.replace('s-', 'f-')}" cx="${sx(r.pot)}" cy="${sy(r[key])}" r="${big ? 12 : 9}"/>` + T(sx(r.pot) + (big ? -8 : i === rows.length - 1 ? 14 : 0), sy(r[key]) - (big ? 28 : 20), f(r[key], d) + (big ? '%' : ''), big ? 'big-n' : 'ref', big || i === rows.length - 1 ? 'end' : 'middle')).join('');
     };
-    chart($('#s10 .eff'), 'Efficiency, fan power over input power (%)', 'eff', 70, 100, [70, 80, 90, 100], '%', 1, [60, 70, 940, 610], 's-blue', true);
-    chart($('#s10 .cur'), 'Average fan current (mA)', 'ifan', 0, 300, [0, 150, 300], 'mA', 1, [60, 64, 620, 260], 's-amber');
-    chart($('#s10 .loss'), 'Q1 average loss (mW)', 'loss', 0, 3, [0, 1.5, 3], 'mW', 2, [60, 64, 620, 260], 's-amber');
+    chart($('#s11 .eff'), 'Efficiency, fan power over input power (%)', 'eff', 70, 100, [70, 80, 90, 100], '%', 1, [60, 70, 940, 610], 's-blue', true);
+    chart($('#s11 .cur'), 'Average fan current (mA)', 'ifan', 0, 300, [0, 150, 300], 'mA', 1, [60, 64, 620, 260], 's-amber');
+    chart($('#s11 .loss'), 'Q1 average loss (mW)', 'loss', 0, 3, [0, 1.5, 3], 'mW', 2, [60, 64, 620, 260], 's-amber');
   }
 
-  /* 11: board regions, in pixels of the 902 x 404 KiCad render, drawn at 1.3 x */
+  /* 12: board regions, in pixels of the 902 x 404 KiCad render, drawn at 1.3 x */
   {
-    const k = 1.3, W = 902 * k, H = 404 * k, svg = $('#s11 .pcb');
+    const k = 1.3, W = 902 * k, H = 404 * k, svg = $('#s12 .pcb');
     const zone = { input: 'M2,36H428V270H250V340H2Z', pwm: 'M398,92H678V402H398Z', loop: 'M690,146H900V262H690Z', test: 'M476,8H784V88H476Z' };
     svg.innerHTML = `<image href="assets/img/pcb-render.png" width="${W}" height="${H}" preserveAspectRatio="none"/>` +
       Object.keys(zone).map((z) => `<g class="shade" data-z="${z}" transform="scale(${k})"><path fill="var(--bg)" fill-opacity=".74" fill-rule="evenodd" d="M-2,-2H904V406H-2Z${zone[z]}"/><path d="${zone[z]}" fill="none" stroke="var(--amber)" stroke-width="3"/></g>`).join('') +
@@ -279,16 +279,16 @@
       loop: 'Q1, D3 and fan terminal J3 sit together. A short loop has less stray inductance, so it rings and radiates less.',
       test: 'TP1 to TP6 form one labelled row: +12 V, timing, PWM, gate, drain and ground.',
     };
-    group($('#s11 .regions'), [['input', 'Input and fuse'], ['pwm', 'PWM generator'], ['loop', 'Switching loop'], ['test', 'Test points']], (z) => {
+    group($('#s12 .regions'), [['input', 'Input and fuse'], ['pwm', 'PWM generator'], ['loop', 'Switching loop'], ['test', 'Test points']], (z) => {
       svg.querySelectorAll('.shade').forEach((g) => g.classList.toggle('on', g.dataset.z === z));
-      $('#s11 .say').textContent = say[z];
+      $('#s12 .say').textContent = say[z];
     }, { clear: true });
   }
 
-  /* 12: one-shot exploded view. u runs along 100 mm, v along 45 mm, z is up (px).
+  /* 13: one-shot exploded view. u runs along 100 mm, v along 45 mm, z is up (px).
      Every part is drawn once in its assembled place. One eased value moves all of them. */
   {
-    const slide = $('#s12'), tags = [...slide.querySelectorAll('.tag')], noteEl = $('.note', slide), replay = $('.replay', slide);
+    const slide = $('#s13'), tags = [...slide.querySelectorAll('.tag')], noteEl = $('.note', slide), replay = $('.replay', slide);
     const cx = 2.944, cy = 1.496, ox = 747, oy = 690, INK = '#1b1d20';
     const P = (u, v, z) => [+(ox + (u - v) * cx).toFixed(1), +(oy + (u + v) * cy - z).toFixed(1)];
     const d = (pts, z) => 'M' + pts.map(([u, v, w]) => P(u, v, w ?? z).join(',')).join('L') + 'Z';
@@ -383,20 +383,20 @@
     render(END);
   }
 
-  /* 13: status line and bench matrix */
+  /* 14: status line and bench matrix */
   {
     const st = ['Schematic', 'LTspice simulation', 'PCB layout', 'Enclosure design', 'PCB arrival', 'Assembly', 'Bench tests'], x = (i) => 14 + i * 255, now = (x(3) + x(4)) / 2;
-    $('#s13 .line').innerHTML = `<path class="ln s-green" d="M${x(0)},70H${now}"/><path class="ln s-grey" stroke-dasharray="2 13" d="M${now},70H${x(6)}"/>` +
+    $('#s14 .line').innerHTML = `<path class="ln s-green" d="M${x(0)},70H${now}"/><path class="ln s-grey" stroke-dasharray="2 13" d="M${now},70H${x(6)}"/>` +
       st.map((s, i) => `<circle cx="${x(i)}" cy="70" r="13" ${i < 4 ? 'class="f-green"' : 'class="sym fillsym"'}/>` + T(x(i) - 13, 130, s, 'lead') + T(x(i) - 13, 164, i < 4 ? 'complete' : 'pending', i < 4 ? 'val t-green' : 'val')).join('') +
       ln(now, 42, now, 98, 's-amber" stroke-width="4') + T(now, 24, 'today', 'ref t-amber', 'middle');
     const m = '<td class="m">to measure</td>';
-    $('#s13 tbody').innerHTML = `<tr><td>Off</td><td>0</td><td>0</td>${m + m}<td class="m">N/A</td>${m}</tr>` + SIM.summary.map((r) => `<tr><td>${r.pot}%</td><td>${f(r.freq)} Hz</td><td>${f(r.duty)}%</td>${m.repeat(4)}</tr>`).join('');
+    $('#s14 tbody').innerHTML = `<tr><td>Off</td><td>0</td><td>0</td>${m + m}<td class="m">N/A</td>${m}</tr>` + SIM.summary.map((r) => `<tr><td>${r.pot}%</td><td>${f(r.freq)} Hz</td><td>${f(r.duty)}%</td>${m.repeat(4)}</tr>`).join('');
   }
 
-  /* 14: gate voltage margin */
+  /* 15: gate voltage margin */
   {
     const sx = lin(0, 16, 230, 1660), bar = (y, v, c, label, note) => T(0, y + 8, label, 'lead') + rect(sx(0), y - 17, f(sx(v) - sx(0)), 34, c) + T(sx(v) + 16, y - 2, `${f(v, 1)} V`, 'name') + T(sx(v) + 16, y + 26, note, 'val');
-    $('#s14 .gate').innerHTML = rect(sx(10), 50, f(sx(12) - sx(10)), 220, '', 'fill="var(--green)" opacity=".16"') + ln(sx(0), 270, sx(16), 270, 'axis') +
+    $('#s15 .gate').innerHTML = rect(sx(10), 50, f(sx(12) - sx(10)), 220, '', 'fill="var(--green)" opacity=".16"') + ln(sx(0), 270, sx(16), 270, 'axis') +
       [0, 4, 8, 12, 16].map((v) => ln(sx(v), 270, sx(v), 280, 'axis') + T(sx(v), 308, `${v} V`, '', 'middle')).join('') +
       T(sx(12) - 8, 34, 'Zener clamp range', 'val t-green', 'end') + bar(110, 10.2, 'f-blue', '12 V supply', 'simulated') + bar(205, 13.2, 'f-amber', '15 V supply', 'estimated') +
       `<path class="ln s-amber" stroke-dasharray="3 10" d="M${sx(12)},50V270"/>` + T(sx(12) + 14, 34, 'possible ±12 V rating', 'val t-amber');

@@ -14,12 +14,27 @@
 <section class="slide" id="s1" data-title="12 V PWM Fan Speed Controller" data-act="Introduction" data-theme="light">
   <h1>12 V PWM<br>Fan Speed<br>Controller</h1>
   <p class="course">Project #6, EE090IU Electronics Devices<br>School of Electrical Engineering<br>International University, VNU-HCM</p>
-  <p class="team"><span>Nguyễn Đình Phú Hải</span><b>17%</b><span>Nguyễn Trần Minh Thiên</span><b>18%</b><span>Nguyễn Đức Hiệp</span><b>30%</b><span>Ngô Gia Phát</span><b>17%</b><span>Tống Khánh Hoàng</span><b>18%</b></p>
+  <p class="team">Nguyễn Đình Phú Hải<br>Nguyễn Trần Minh Thiên<br>Nguyễn Đức Hiệp<br>Ngô Gia Phát<br>Tống Khánh Hoàng</p>
   <img class="board" src="assets/img/pcb-render.png" alt="KiCad render of the 100 by 45 mm controller board">
   <svg class="trace" viewBox="0 0 1920 200" aria-hidden="true"></svg>
 </section>
 
-<section class="slide" id="s2" data-title="Engineering problem" data-act="Introduction" data-theme="light">
+<section class="slide" id="s2" data-title="Member contribution" data-act="Introduction" data-theme="light">
+  <h2>Member contribution</h2>
+  <table class="contrib">
+    <thead><tr><th>Name</th><th>ID</th><th>Work</th><th>% of contribution</th></tr></thead>
+    <tbody>
+      <tr><td>Nguyễn Đình Phú Hải</td><td>EEACIU24036</td><td>Report, Hardware Design and Integration</td><td>17%</td></tr>
+      <tr><td>Nguyễn Trần Minh Thiên</td><td>EEACIU24106</td><td>Report, Proofreading, Hardware Quality Assurance</td><td>18%</td></tr>
+      <tr><td>Nguyễn Đức Hiệp</td><td>EEACIU24038</td><td>PCB Architect and Prototyping, Group Representative</td><td>30%</td></tr>
+      <tr><td>Ngô Gia Phát</td><td>EEACIU24083</td><td>Report, Hardware Assembly</td><td>17%</td></tr>
+      <tr><td>Tống Khánh Hoàng</td><td>EEACIU24041</td><td>Slides, Proofreading, Visual &amp; Editorial Specialist</td><td>18%</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Project #6, EE090IU Electronics Devices — 5 members, 100% total.</p>
+</section>
+
+<section class="slide" id="s3" data-title="Engineering problem" data-act="Introduction" data-theme="light">
   <h2>A capacitor inside two-wire fans defeats fast PWM</h2>
   <div class="why">
     <h3>Linear control wastes power</h3>
@@ -35,7 +50,7 @@
   </figure>
 </section>
 
-<section class="slide" id="s3" data-title="Design requirements" data-act="Introduction" data-theme="light">
+<section class="slide" id="s4" data-title="Design requirements" data-act="Introduction" data-theme="light">
   <h2>What the controller must do</h2>
   <svg class="dim" viewBox="0 0 860 460" role="img" aria-label="Board outline, 100 by 45 millimetres with four M3 holes"></svg>
   <dl class="big">
@@ -50,7 +65,7 @@
   </dl>
 </section>
 
-<section class="slide" id="s4" data-title="System architecture" data-act="Circuit design" data-theme="light">
+<section class="slide" id="s5" data-title="System architecture" data-act="Circuit design" data-theme="light">
   <h2>One power path, one control path</h2>
   <svg class="arch" viewBox="0 0 1680 560" role="img" aria-label="Block diagram. Power runs from the 12 volt input through protection to the fan and the MOSFET. Control runs from the NE555P through the gate drive to the MOSFET."></svg>
   <div class="explore">
@@ -59,7 +74,7 @@
   </div>
 </section>
 
-<section class="slide" id="s5" data-title="NE555P PWM generation" data-act="Circuit design" data-theme="light">
+<section class="slide" id="s6" data-title="NE555P PWM generation" data-act="Circuit design" data-theme="light">
   <h2>Two diodes split charge and discharge</h2>
   <svg class="osc" viewBox="0 -10 800 620" role="img" aria-label="NE555P astable circuit with steering diodes D4 and D5"></svg>
   <div class="phase"><b></b><span></span></div>
@@ -73,7 +88,7 @@
   <p class="note">Ideal equations, T = ln 2 · (R1 + R6 + RV1) · C2 = 8.318 ms. Animation slowed about 500 times.</p>
 </section>
 
-<section class="slide" id="s6" data-title="Frequency and duty-cycle engineering" data-act="Circuit design" data-theme="light">
+<section class="slide" id="s7" data-title="Frequency and duty-cycle engineering" data-act="Circuit design" data-theme="light">
   <h2>Diode drops move the carrier<br>from 120 Hz to 107 Hz</h2>
   <svg class="overlay" viewBox="0 0 1080 520" role="img" aria-label="Ideal and simulated capacitor voltage at the 50 percent dial position"></svg>
   <div class="because">
@@ -85,7 +100,7 @@
   <svg class="band" viewBox="0 0 1680 230" role="img" aria-label="Logarithmic frequency axis with 107 hertz between jerky motion and capacitor hold-up"></svg>
 </section>
 
-<section class="slide" id="s7" data-title="MOSFET power stage and protection" data-act="Circuit design" data-theme="light">
+<section class="slide" id="s8" data-title="MOSFET power stage and protection" data-act="Circuit design" data-theme="light">
   <h2>When Q1 opens, the inductor current needs a path</h2>
   <svg class="stage" viewBox="-30 -60 1130 650" role="img" aria-label="Power stage from the inputs to the fan, MOSFET and flyback diode"></svg>
   <div class="side">
@@ -102,7 +117,7 @@
   </div>
 </section>
 
-<section class="slide" id="s8" data-title="LTspice simulation setup" data-act="Simulation and hardware" data-theme="light">
+<section class="slide" id="s9" data-title="LTspice simulation setup" data-act="Simulation and hardware" data-theme="light">
   <h2>The LTspice model: a 12 V supply driving 39 Ω and 2 mH</h2>
   <svg class="full" viewBox="-10 -14 1760 640" role="img" aria-label="Simulated circuit with probe points"></svg>
   <dl class="cond">
@@ -113,7 +128,7 @@
   </dl>
 </section>
 
-<section class="slide" id="s9" data-title="PWM waveform analysis" data-act="Simulation and hardware" data-theme="light">
+<section class="slide" id="s10" data-title="PWM waveform analysis" data-act="Simulation and hardware" data-theme="light">
   <h2>Frequency holds while duty follows the dial</h2>
   <div class="seg ops" role="group" aria-label="Dial position"></div>
   <svg class="scope" viewBox="0 0 1240 760" role="img" aria-label="Simulated waveforms for the selected dial position"></svg>
@@ -121,7 +136,7 @@
   <p class="src">LTspice simulation, 12 V input</p>
 </section>
 
-<section class="slide" id="s10" data-title="Performance results" data-act="Simulation and hardware" data-theme="light">
+<section class="slide" id="s11" data-title="Performance results" data-act="Simulation and hardware" data-theme="light">
   <h2>Efficiency reaches 92.3%, with under 2.3 mW lost in Q1</h2>
   <svg class="eff" viewBox="0 0 960 680" role="img" aria-label="Simulated efficiency rises from 80.3 percent at the 25 percent dial position to 92.3 percent at 100 percent"></svg>
   <svg class="cur" viewBox="0 0 640 320" role="img" aria-label="Average fan current rises from 23.3 to 272.07 milliamps"></svg>
@@ -130,7 +145,7 @@
   <p class="src">LTspice simulation, 12 V input, 39 Ω + 2 mH load</p>
 </section>
 
-<section class="slide" id="s11" data-title="PCB design and routing" data-act="Simulation and hardware" data-theme="light">
+<section class="slide" id="s12" data-title="PCB design and routing" data-act="Simulation and hardware" data-theme="light">
   <h2>100 × 45 mm, with the switching loop kept short</h2>
   <svg class="pcb" viewBox="0 -70 1260 670" role="img" aria-label="KiCad board render with selectable regions"></svg>
   <div class="regions" role="group" aria-label="Highlight a board region"></div>
@@ -141,7 +156,7 @@
   </dl>
 </section>
 
-<section class="slide" id="s12" data-title="Mechanical design and assembly" data-act="Simulation and hardware" data-theme="light">
+<section class="slide" id="s13" data-title="Mechanical design and assembly" data-act="Simulation and hardware" data-theme="light">
   <h2>The enclosure bolts straight onto a 92 mm fan</h2>
   <svg class="iso" viewBox="0 0 1920 1080" role="img" aria-label="Exploded concept drawing. From top to bottom: 92 mm fan, X-brace frame, controller PCB, bottom enclosure."></svg>
   <div class="tag r" style="top:243px"><h3>92 mm fan</h3><p>Mounted directly onto the enclosure’s mounting ears</p></div>
@@ -155,7 +170,7 @@
   <button type="button" class="replay">Replay</button>
 </section>
 
-<section class="slide" id="s13" data-title="Validation status" data-act="Validation and conclusion" data-theme="light">
+<section class="slide" id="s14" data-title="Validation status" data-act="Validation and conclusion" data-theme="light">
   <h2>Design work is complete. Bench tests wait for the PCB.</h2>
   <svg class="line" viewBox="0 0 1680 190" role="img" aria-label="Schematic, simulation, PCB layout and enclosure are complete. PCB arrival, assembly and bench tests are pending."></svg>
   <table class="bench">
@@ -170,7 +185,7 @@
   </div>
 </section>
 
-<section class="slide" id="s14" data-title="Limitations and future improvements" data-act="Validation and conclusion" data-theme="light">
+<section class="slide" id="s15" data-title="Limitations and future improvements" data-act="Validation and conclusion" data-theme="light">
   <h2>At 15 V, gate voltage is the first limit to check</h2>
   <svg class="gate" viewBox="0 0 1680 330" role="img" aria-label="Gate voltage is about 10.2 volts from a 12 volt supply and about 13.2 volts from 15 volts, above a possible 12 volt limit"></svg>
   <div class="open">
@@ -187,7 +202,7 @@
   </div>
 </section>
 
-<section class="slide" id="s15" data-title="Conclusion" data-act="Validation and conclusion" data-theme="light">
+<section class="slide" id="s16" data-title="Conclusion" data-act="Validation and conclusion" data-theme="light">
   <h2>The controller works in simulation.<br>The board is next.</h2>
   <dl class="sum">
     <div><dt>Stable carrier across the dial</dt><dd>105.5 to 108.0<i>Hz</i></dd></div>
@@ -199,7 +214,7 @@
   <p class="src">All values are LTspice results. Hardware validation is pending.</p>
 </section>
 
-<section class="slide" id="s16" data-title="Thank you" data-act="Validation and conclusion" data-theme="light">
+<section class="slide" id="s17" data-title="Thank you" data-act="Validation and conclusion" data-theme="light">
   <h2>Thank you for listening</h2>
   <p class="ask">We welcome your questions</p>
   <svg class="trace" viewBox="0 0 1920 200" aria-hidden="true"></svg>
